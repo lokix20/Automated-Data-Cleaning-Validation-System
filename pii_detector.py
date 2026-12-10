@@ -1,16 +1,9 @@
-def detect_pii(column_name, semantic_type):
-    """
-    Determine whether a column contains personally identifiable information.
-    """
-    name = column_name.lower()
+"""Backwards-compatible PII detection module."""
 
-    if semantic_type == "EMAIL":
-        return True
+from src.module1_profiling.metadata_engine import detect_pii as _detect_pii_detailed
 
-    if semantic_type == "PHONE":
-        return True
 
-    if name in ["name", "full_name", "employee_name"]:
-        return True
-
-    return False
+def detect_pii(column_name, semantic_type, series=None):
+    """Determine whether a column contains personally identifiable information."""
+    is_pii, _ = _detect_pii_detailed(column_name, semantic_type, series=series)
+    return is_pii

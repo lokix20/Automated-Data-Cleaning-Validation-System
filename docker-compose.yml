@@ -1,0 +1,18 @@
+services:
+  pipeline:
+    build: .
+    container_name: data-gatekeeper-pipeline
+    volumes:
+      - ./data:/app/data:ro
+      - ./results:/app/results
+      - ./config:/app/config:ro
+    command: ["--input", "data/hr_dataset.csv", "--output", "results/", "--export-schemas"]
+
+  api:
+    build: .
+    container_name: data-gatekeeper-api
+    entrypoint: ["uvicorn", "src.module4_pipeline.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./config:/app/config:ro

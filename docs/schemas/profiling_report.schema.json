@@ -1,0 +1,278 @@
+{
+  "$defs": {
+    "ColumnProfile": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "pandas_dtype": {
+          "title": "Pandas Dtype",
+          "type": "string"
+        },
+        "inferred_type": {
+          "title": "Inferred Type",
+          "type": "string"
+        },
+        "semantic_type": {
+          "title": "Semantic Type",
+          "type": "string"
+        },
+        "pii": {
+          "title": "Pii",
+          "type": "boolean"
+        },
+        "pii_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Pii Reasons",
+          "type": "array"
+        },
+        "mixed_type": {
+          "default": false,
+          "title": "Mixed Type",
+          "type": "boolean"
+        },
+        "mixed_type_breakdown": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Mixed Type Breakdown",
+          "type": "object"
+        },
+        "non_null_count": {
+          "title": "Non Null Count",
+          "type": "integer"
+        },
+        "missing_count": {
+          "title": "Missing Count",
+          "type": "integer"
+        },
+        "missing_pct": {
+          "title": "Missing Pct",
+          "type": "number"
+        },
+        "unique_count": {
+          "title": "Unique Count",
+          "type": "integer"
+        },
+        "cardinality_ratio": {
+          "title": "Cardinality Ratio",
+          "type": "number"
+        },
+        "is_constant": {
+          "default": false,
+          "title": "Is Constant",
+          "type": "boolean"
+        },
+        "is_high_cardinality": {
+          "default": false,
+          "title": "Is High Cardinality",
+          "type": "boolean"
+        },
+        "top_values": {
+          "items": {
+            "type": "object"
+          },
+          "title": "Top Values",
+          "type": "array"
+        },
+        "numeric_stats": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Numeric Stats"
+        },
+        "outlier_count_iqr": {
+          "default": 0,
+          "title": "Outlier Count Iqr",
+          "type": "integer"
+        },
+        "outlier_pct_iqr": {
+          "default": 0.0,
+          "title": "Outlier Pct Iqr",
+          "type": "number"
+        },
+        "format_anomalies": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Format Anomalies",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "pandas_dtype",
+        "inferred_type",
+        "semantic_type",
+        "pii",
+        "non_null_count",
+        "missing_count",
+        "missing_pct",
+        "unique_count",
+        "cardinality_ratio"
+      ],
+      "title": "ColumnProfile",
+      "type": "object"
+    },
+    "ProfilingAlert": {
+      "properties": {
+        "column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Column"
+        },
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        },
+        "severity": {
+          "title": "Severity",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "details": {
+          "title": "Details",
+          "type": "object"
+        }
+      },
+      "required": [
+        "rule",
+        "severity",
+        "message"
+      ],
+      "title": "ProfilingAlert",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "report_version": {
+      "default": "1.0.0",
+      "title": "Report Version",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "dataset_name": {
+      "title": "Dataset Name",
+      "type": "string"
+    },
+    "rows": {
+      "title": "Rows",
+      "type": "integer"
+    },
+    "columns": {
+      "title": "Columns",
+      "type": "integer"
+    },
+    "duplicate_rows": {
+      "title": "Duplicate Rows",
+      "type": "integer"
+    },
+    "missing_cells": {
+      "title": "Missing Cells",
+      "type": "integer"
+    },
+    "missing_pct_total": {
+      "title": "Missing Pct Total",
+      "type": "number"
+    },
+    "missing_matrix_summary": {
+      "title": "Missing Matrix Summary",
+      "type": "object"
+    },
+    "correlation_matrix": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": "object"
+      },
+      "title": "Correlation Matrix",
+      "type": "object"
+    },
+    "pii_columns": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Pii Columns",
+      "type": "array"
+    },
+    "suspicious_columns": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Suspicious Columns",
+      "type": "array"
+    },
+    "column_profiles": {
+      "items": {
+        "$ref": "#/$defs/ColumnProfile"
+      },
+      "title": "Column Profiles",
+      "type": "array"
+    },
+    "alerts": {
+      "items": {
+        "$ref": "#/$defs/ProfilingAlert"
+      },
+      "title": "Alerts",
+      "type": "array"
+    },
+    "visualizations": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Visualizations",
+      "type": "object"
+    }
+  },
+  "required": [
+    "generated_at",
+    "dataset_name",
+    "rows",
+    "columns",
+    "duplicate_rows",
+    "missing_cells",
+    "missing_pct_total"
+  ],
+  "title": "ProfilingReport",
+  "type": "object"
+}

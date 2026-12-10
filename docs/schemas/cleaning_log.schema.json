@@ -1,0 +1,249 @@
+{
+  "$defs": {
+    "CleaningStepLog": {
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Column"
+        },
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "records_affected": {
+          "default": 0,
+          "title": "Records Affected",
+          "type": "integer"
+        },
+        "details": {
+          "title": "Details",
+          "type": "object"
+        }
+      },
+      "required": [
+        "step",
+        "action"
+      ],
+      "title": "CleaningStepLog",
+      "type": "object"
+    },
+    "ExpectedColumnSchema": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "semantic_type": {
+          "title": "Semantic Type",
+          "type": "string"
+        },
+        "expected_dtype": {
+          "title": "Expected Dtype",
+          "type": "string"
+        },
+        "pii": {
+          "default": false,
+          "title": "Pii",
+          "type": "boolean"
+        },
+        "nullable": {
+          "default": true,
+          "title": "Nullable",
+          "type": "boolean"
+        },
+        "expected_format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Format"
+        },
+        "expected_range": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Range"
+        },
+        "allowed_values": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Allowed Values"
+        }
+      },
+      "required": [
+        "name",
+        "semantic_type",
+        "expected_dtype"
+      ],
+      "title": "ExpectedColumnSchema",
+      "type": "object"
+    },
+    "QualityScoreBreakdown": {
+      "properties": {
+        "completeness": {
+          "title": "Completeness",
+          "type": "number"
+        },
+        "uniqueness": {
+          "title": "Uniqueness",
+          "type": "number"
+        },
+        "validity": {
+          "title": "Validity",
+          "type": "number"
+        },
+        "consistency": {
+          "title": "Consistency",
+          "type": "number"
+        },
+        "overall_score": {
+          "title": "Overall Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "completeness",
+        "uniqueness",
+        "validity",
+        "consistency",
+        "overall_score"
+      ],
+      "title": "QualityScoreBreakdown",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "report_version": {
+      "default": "1.0.0",
+      "title": "Report Version",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "dataset_name": {
+      "title": "Dataset Name",
+      "type": "string"
+    },
+    "input_rows": {
+      "title": "Input Rows",
+      "type": "integer"
+    },
+    "output_rows": {
+      "title": "Output Rows",
+      "type": "integer"
+    },
+    "input_columns": {
+      "title": "Input Columns",
+      "type": "integer"
+    },
+    "output_columns": {
+      "title": "Output Columns",
+      "type": "integer"
+    },
+    "inferred_schema": {
+      "items": {
+        "$ref": "#/$defs/ExpectedColumnSchema"
+      },
+      "title": "Inferred Schema",
+      "type": "array"
+    },
+    "imputation_benchmark": {
+      "title": "Imputation Benchmark",
+      "type": "object"
+    },
+    "selected_imputation_strategy": {
+      "title": "Selected Imputation Strategy",
+      "type": "string"
+    },
+    "duplicates_removed": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Duplicates Removed",
+      "type": "object"
+    },
+    "features_extracted": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Features Extracted",
+      "type": "array"
+    },
+    "quality_before": {
+      "$ref": "#/$defs/QualityScoreBreakdown"
+    },
+    "quality_after": {
+      "$ref": "#/$defs/QualityScoreBreakdown"
+    },
+    "quality_delta": {
+      "title": "Quality Delta",
+      "type": "number"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/CleaningStepLog"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "artifacts": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Artifacts",
+      "type": "object"
+    }
+  },
+  "required": [
+    "generated_at",
+    "dataset_name",
+    "input_rows",
+    "output_rows",
+    "input_columns",
+    "output_columns",
+    "selected_imputation_strategy",
+    "quality_before",
+    "quality_after",
+    "quality_delta"
+  ],
+  "title": "CleaningLog",
+  "type": "object"
+}

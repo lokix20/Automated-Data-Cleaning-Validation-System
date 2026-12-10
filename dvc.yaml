@@ -1,0 +1,14 @@
+stages:
+  gatekeeper_pipeline:
+    cmd: python pipeline.py --input data/hr_dataset.csv --output results/ --export-schemas
+    deps:
+      - data/hr_dataset.csv
+      - config/pipeline_config.yaml
+      - pipeline.py
+      - src/
+    outs:
+      - results/profiling_report.json
+      - results/cleaned_data.csv
+      - results/cleaning_log.json
+      - results/validation_report.json
+      - results/pipeline_summary.json

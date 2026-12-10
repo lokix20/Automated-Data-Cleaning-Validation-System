@@ -1,0 +1,371 @@
+{
+  "$defs": {
+    "AnomalyModelSummary": {
+      "properties": {
+        "model_name": {
+          "title": "Model Name",
+          "type": "string"
+        },
+        "flagged_count": {
+          "title": "Flagged Count",
+          "type": "integer"
+        },
+        "flagged_pct": {
+          "title": "Flagged Pct",
+          "type": "number"
+        },
+        "threshold": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Threshold"
+        },
+        "top_anomaly_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Top Anomaly Indices",
+          "type": "array"
+        }
+      },
+      "required": [
+        "model_name",
+        "flagged_count",
+        "flagged_pct"
+      ],
+      "title": "AnomalyModelSummary",
+      "type": "object"
+    },
+    "DriftResult": {
+      "properties": {
+        "column": {
+          "title": "Column",
+          "type": "string"
+        },
+        "psi": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Psi"
+        },
+        "ks_statistic": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ks Statistic"
+        },
+        "ks_pvalue": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ks Pvalue"
+        },
+        "drift_detected": {
+          "title": "Drift Detected",
+          "type": "boolean"
+        },
+        "severity": {
+          "title": "Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "column",
+        "drift_detected",
+        "severity"
+      ],
+      "title": "DriftResult",
+      "type": "object"
+    },
+    "ModelEvaluationMetrics": {
+      "properties": {
+        "model_name": {
+          "title": "Model Name",
+          "type": "string"
+        },
+        "precision": {
+          "title": "Precision",
+          "type": "number"
+        },
+        "recall": {
+          "title": "Recall",
+          "type": "number"
+        },
+        "f1_score": {
+          "title": "F1 Score",
+          "type": "number"
+        },
+        "roc_auc": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Roc Auc"
+        },
+        "confusion_matrix": {
+          "items": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "title": "Confusion Matrix",
+          "type": "array"
+        }
+      },
+      "required": [
+        "model_name",
+        "precision",
+        "recall",
+        "f1_score"
+      ],
+      "title": "ModelEvaluationMetrics",
+      "type": "object"
+    },
+    "NLPColumnClassification": {
+      "properties": {
+        "column": {
+          "title": "Column",
+          "type": "string"
+        },
+        "header_predicted_type": {
+          "title": "Header Predicted Type",
+          "type": "string"
+        },
+        "value_inferred_type": {
+          "title": "Value Inferred Type",
+          "type": "string"
+        },
+        "confidence": {
+          "title": "Confidence",
+          "type": "number"
+        },
+        "is_mislabeled": {
+          "title": "Is Mislabeled",
+          "type": "boolean"
+        },
+        "semantic_inconsistency_count": {
+          "default": 0,
+          "title": "Semantic Inconsistency Count",
+          "type": "integer"
+        },
+        "details": {
+          "default": "",
+          "title": "Details",
+          "type": "string"
+        }
+      },
+      "required": [
+        "column",
+        "header_predicted_type",
+        "value_inferred_type",
+        "confidence",
+        "is_mislabeled"
+      ],
+      "title": "NLPColumnClassification",
+      "type": "object"
+    },
+    "RuleViolation": {
+      "properties": {
+        "rule_name": {
+          "title": "Rule Name",
+          "type": "string"
+        },
+        "column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Column"
+        },
+        "severity": {
+          "title": "Severity",
+          "type": "string"
+        },
+        "violation_count": {
+          "title": "Violation Count",
+          "type": "integer"
+        },
+        "violation_pct": {
+          "title": "Violation Pct",
+          "type": "number"
+        },
+        "sample_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Sample Indices",
+          "type": "array"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_name",
+        "severity",
+        "violation_count",
+        "violation_pct",
+        "message"
+      ],
+      "title": "RuleViolation",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "report_version": {
+      "default": "1.0.0",
+      "title": "Report Version",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "dataset_name": {
+      "title": "Dataset Name",
+      "type": "string"
+    },
+    "rows_evaluated": {
+      "title": "Rows Evaluated",
+      "type": "integer"
+    },
+    "columns_evaluated": {
+      "title": "Columns Evaluated",
+      "type": "integer"
+    },
+    "gatekeeper_status": {
+      "title": "Gatekeeper Status",
+      "type": "string"
+    },
+    "overall_health_score": {
+      "title": "Overall Health Score",
+      "type": "number"
+    },
+    "error_severity_score": {
+      "title": "Error Severity Score",
+      "type": "number"
+    },
+    "anomaly_severity_score": {
+      "title": "Anomaly Severity Score",
+      "type": "number"
+    },
+    "severity_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Severity Counts",
+      "type": "object"
+    },
+    "rule_violations": {
+      "items": {
+        "$ref": "#/$defs/RuleViolation"
+      },
+      "title": "Rule Violations",
+      "type": "array"
+    },
+    "nlp_classifications": {
+      "items": {
+        "$ref": "#/$defs/NLPColumnClassification"
+      },
+      "title": "Nlp Classifications",
+      "type": "array"
+    },
+    "anomaly_detection": {
+      "items": {
+        "$ref": "#/$defs/AnomalyModelSummary"
+      },
+      "title": "Anomaly Detection",
+      "type": "array"
+    },
+    "consensus_anomaly_indices": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Consensus Anomaly Indices",
+      "type": "array"
+    },
+    "impossible_values_detected": {
+      "items": {
+        "type": "object"
+      },
+      "title": "Impossible Values Detected",
+      "type": "array"
+    },
+    "suspicious_patterns": {
+      "items": {
+        "type": "object"
+      },
+      "title": "Suspicious Patterns",
+      "type": "array"
+    },
+    "data_drift": {
+      "items": {
+        "$ref": "#/$defs/DriftResult"
+      },
+      "title": "Data Drift",
+      "type": "array"
+    },
+    "evaluation_metrics": {
+      "items": {
+        "$ref": "#/$defs/ModelEvaluationMetrics"
+      },
+      "title": "Evaluation Metrics",
+      "type": "array"
+    },
+    "visualizations": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Visualizations",
+      "type": "object"
+    }
+  },
+  "required": [
+    "generated_at",
+    "dataset_name",
+    "rows_evaluated",
+    "columns_evaluated",
+    "gatekeeper_status",
+    "overall_health_score",
+    "error_severity_score",
+    "anomaly_severity_score"
+  ],
+  "title": "ValidationReport",
+  "type": "object"
+}
