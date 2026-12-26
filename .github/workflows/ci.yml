@@ -36,3 +36,17 @@ jobs:
         with:
           name: gatekeeper-results
           path: results/
+
+  docker-build-check:
+    runs-on: ubuntu-latest
+    needs: test-and-smoke
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t data-gatekeeper:ci .
+
+      - name: Smoke-test Docker container
+        run: docker run --rm data-gatekeeper:ci --input data/hr_dataset.csv --output /tmp/results --skip-plots

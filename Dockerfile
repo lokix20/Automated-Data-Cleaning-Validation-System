@@ -2,11 +2,15 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    MPLBACKEND=Agg
+    MPLBACKEND=Agg \
+    PIP_NO_CACHE_DIR=1
 
 WORKDIR /app
 
-# Install minimal OS build deps if needed, clean up cache
+# Create non-root runtime user
+RUN groupadd --system appgroup && useradd --system --gid appgroup --create-home appuser
+
+# Install minimal runtime deps
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
@@ -14,10 +18,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY --chown=appuser:appgroup . .
+RUN mkdir -p /app/results && chown -R appuser:appgroup /app
 
-# Run tests during build or allow CLI / API invocation at runtime
-RUN mkdir -p /app/results
+USER appuser
+
+EXPOSE 8000
 
 ENTRYPOINT ["python", "pipeline.py"]
 CMD ["--input", "data/hr_dataset.csv", "--output", "results/"]

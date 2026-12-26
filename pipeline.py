@@ -71,16 +71,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    cfg = load_config(args.config)
-    orchestrator = PipelineOrchestrator(cfg)
-    result = orchestrator.run(
-        input_path=Path(args.input),
-        output_dir=Path(args.output),
-        reference_path=Path(args.reference) if args.reference else None,
-        generate_plots=False if args.skip_plots else None,
-        export_schemas=args.export_schemas,
-        log_level=args.log_level,
-    )
+    try:
+        cfg = load_config(args.config)
+        orchestrator = PipelineOrchestrator(cfg)
+        result = orchestrator.run(
+            input_path=Path(args.input),
+            output_dir=Path(args.output),
+            reference_path=Path(args.reference) if args.reference else None,
+            generate_plots=False if args.skip_plots else None,
+            export_schemas=args.export_schemas,
+            log_level=args.log_level,
+        )
+    except FileNotFoundError as exc:
+        print(f"[Data Gatekeeper] Error: {exc}", file=sys.stderr)
+        return 1
+    except Exception as exc:
+        print(f"[Data Gatekeeper] Pipeline failed: {exc}", file=sys.stderr)
+        return 1
 
     print(
         f"[Data Gatekeeper] Status={result.validation_report.gatekeeper_status} | "

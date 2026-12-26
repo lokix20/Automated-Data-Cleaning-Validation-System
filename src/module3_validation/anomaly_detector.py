@@ -6,65 +6,87 @@ from typing import Any, Dict, List, Tuple
 
 import numpy as np
 import pandas as pd
-import torch
-import torch.nn as nn
 from sklearn.ensemble import IsolationForest
 from sklearn.neighbors import LocalOutlierFactor
+from sklearn.neural_network import MLPRegressor
 from sklearn.preprocessing import RobustScaler
 
 from src.common.config import ValidationConfig
 from src.common.schemas import AnomalyModelSummary
 
 
-class TabularAutoencoder(nn.Module):
-    """Symmetric MLP Autoencoder for tabular anomaly detection via reconstruction error."""
+def _build_torch_autoencoder(input_dim: int, hidden_dim: int):
+    import torch
+    import torch.nn as nn
 
-    def __init__(self, input_dim: int, hidden_dim: int = 8):
-        super().__init__()
-        bottleneck = max(2, min(hidden_dim, max(2, input_dim // 2)))
-        mid = max(bottleneck + 1, (input_dim + bottleneck) // 2)
-        self.encoder = nn.Sequential(
-            nn.Linear(input_dim, mid),
-            nn.ReLU(),
-            nn.Linear(mid, bottleneck),
-            nn.ReLU(),
-        )
-        self.decoder = nn.Sequential(
-            nn.Linear(bottleneck, mid),
-            nn.ReLU(),
-            nn.Linear(mid, input_dim),
-        )
+    class TabularAutoencoder(nn.Module):
+        """Symmetric MLP Autoencoder for tabular anomaly detection via reconstruction error."""
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.decoder(self.encoder(x))
+        def __init__(self, in_dim: int, h_dim: int = 8):
+            super().__init__()
+            bottleneck = max(2, min(h_dim, max(2, in_dim // 2)))
+            mid = max(bottleneck + 1, (in_dim + bottleneck) // 2)
+            self.encoder = nn.Sequential(
+                nn.Linear(in_dim, mid),
+                nn.ReLU(),
+                nn.Linear(mid, bottleneck),
+                nn.ReLU(),
+            )
+            self.decoder = nn.Sequential(
+                nn.Linear(bottleneck, mid),
+                nn.ReLU(),
+                nn.Linear(mid, in_dim),
+            )
+
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            return self.decoder(self.encoder(x))
+
+    return torch, nn, TabularAutoencoder(input_dim, hidden_dim)
 
 
 class AutoencoderAnomalyDetector:
-    """Wrapper around PyTorch TabularAutoencoder with scikit-learn style fit/score API."""
+    """Wrapper around PyTorch TabularAutoencoder (with sklearn MLP fallback on DLL limits)."""
 
     def __init__(self, hidden_dim: int = 8, epochs: int = 30, threshold_quantile: float = 0.95, random_state: int = 42):
         self.hidden_dim = hidden_dim
         self.epochs = epochs
         self.threshold_quantile = threshold_quantile
         self.random_state = random_state
-        self.model: TabularAutoencoder | None = None
+        self.model: Any = None
+        self._torch: Any = None
+        self._backend: str = "torch"
         self.threshold_: float = 0.0
 
     def fit(self, X: np.ndarray) -> "AutoencoderAnomalyDetector":
-        torch.manual_seed(self.random_state)
         n_features = X.shape[1]
-        self.model = TabularAutoencoder(input_dim=n_features, hidden_dim=self.hidden_dim)
-        optimizer = torch.optim.Adam(self.model.parameters(), lr=1e-2)
-        criterion = nn.MSELoss()
+        try:
+            torch, nn, net = _build_torch_autoencoder(n_features, self.hidden_dim)
+            torch.manual_seed(self.random_state)
+            self._torch = torch
+            self._backend = "torch"
+            self.model = net
+            optimizer = torch.optim.Adam(self.model.parameters(), lr=1e-2)
+            criterion = nn.MSELoss()
 
-        tensor_x = torch.tensor(X, dtype=torch.float32)
-        self.model.train()
-        for _ in range(self.epochs):
-            optimizer.zero_grad()
-            recon = self.model(tensor_x)
-            loss = criterion(recon, tensor_x)
-            loss.backward()
-            optimizer.step()
+            tensor_x = torch.tensor(X, dtype=torch.float32)
+            self.model.train()
+            for _ in range(self.epochs):
+                optimizer.zero_grad()
+                recon = self.model(tensor_x)
+                loss = criterion(recon, tensor_x)
+                loss.backward()
+                optimizer.step()
+        except (ImportError, OSError):
+            bottleneck = max(2, min(self.hidden_dim, max(2, n_features // 2)))
+            mid = max(bottleneck + 1, (n_features + bottleneck) // 2)
+            self._backend = "sklearn_mlp"
+            self.model = MLPRegressor(
+                hidden_layer_sizes=(mid, bottleneck, mid),
+                activation="relu",
+                max_iter=max(100, self.epochs * 5),
+                random_state=self.random_state,
+            )
+            self.model.fit(X, X)
 
         scores = self.decision_scores(X)
         self.threshold_ = float(np.quantile(scores, self.threshold_quantile))
@@ -72,6 +94,11 @@ class AutoencoderAnomalyDetector:
 
     def decision_scores(self, X: np.ndarray) -> np.ndarray:
         assert self.model is not None, "Autoencoder must be fit before scoring."
+        if self._backend == "sklearn_mlp":
+            recon = self.model.predict(X)
+            return np.mean((recon - X) ** 2, axis=1)
+
+        torch = self._torch
         self.model.eval()
         with torch.no_grad():
             tensor_x = torch.tensor(X, dtype=torch.float32)
